@@ -1,0 +1,6 @@
+backend/node_modules/
+backend/dist/
+frontend/node_modules/
+frontend/.svelte-kit/
+frontend/build/
+.DS_Store

@@ -1,0 +1,13 @@
+email,password_hash,display_name,created_at
+maya.patel@ucr.edu,pbkdf2_sha256$placeholder,Maya Patel,2026-09-22 10:00:00
+jordan.lee@ucr.edu,pbkdf2_sha256$placeholder,Jordan Lee,2026-09-23 14:30:00
+sofia.ramirez@ucr.edu,pbkdf2_sha256$placeholder,Sofia Ramirez,2026-09-25 09:15:00
+ethan.nguyen@ucr.edu,pbkdf2_sha256$placeholder,Ethan Nguyen,2026-09-28 18:40:00
+aisha.khan@ucr.edu,pbkdf2_sha256$placeholder,Aisha Khan,2026-10-01 11:05:00
+diego.morales@ucr.edu,pbkdf2_sha256$placeholder,Diego Morales,2026-10-03 16:20:00
+priya.iyer@ucr.edu,pbkdf2_sha256$placeholder,Priya Iyer,2026-10-07 08:50:00
+noah.kim@ucr.edu,pbkdf2_sha256$placeholder,Noah Kim,2026-10-12 13:10:00
+emma.chen@ucr.edu,pbkdf2_sha256$placeholder,Emma Chen,2026-10-15 19:45:00
+liam.garcia@ucr.edu,pbkdf2_sha256$placeholder,Liam Garcia,2026-10-20 12:00:00
+zara.ahmed@ucr.edu,pbkdf2_sha256$placeholder,Zara Ahmed,2026-10-27 15:35:00
+owen.brooks@ucr.edu,pbkdf2_sha256$placeholder,Owen Brooks,2026-11-02 10:25:00

@@ -1,0 +1,222 @@
+Pager usage is off.
+ relation  | count  
+-----------+--------
+ profiles  |   5000
+ likes     | 150000
+ posts     | 150000
+ post_tags | 300000
+(4 rows)
+
+
+===== Q1 BEFORE: active posts tagged vegan =====
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1003.83..7260.60 rows=5462 width=43) (actual time=0.275..28.388 rows=6250 loops=1)
+   Workers Planned: 1
+   Workers Launched: 1
+   Buffers: shared hit=31380
+   ->  Hash Join  (cost=3.83..5714.40 rows=3213 width=43) (actual time=0.152..24.297 rows=3125 loops=2)
+         Hash Cond: (p.location_id = l.id)
+         Buffers: shared hit=31380
+         ->  Nested Loop  (cost=1.93..5703.18 rows=3213 width=36) (actual time=0.071..23.840 rows=3125 loops=2)
+               Buffers: shared hit=31331
+               ->  Hash Join  (cost=1.51..3606.54 rows=4412 width=4) (actual time=0.040..16.489 rows=3750 loops=2)
+                     Hash Cond: (pt.tag_id = t.id)
+                     Buffers: shared hit=1330
+                     ->  Parallel Seq Scan on post_tags pt  (cost=0.00..3092.71 rows=176471 width=8) (actual time=0.008..8.794 rows=150000 loops=2)
+                           Buffers: shared hit=1328
+                     ->  Hash  (cost=1.50..1.50 rows=1 width=4) (actual time=0.013..0.013 rows=1 loops=2)
+                           Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                           Buffers: shared hit=2
+                           ->  Seq Scan on tag t  (cost=0.00..1.50 rows=1 width=4) (actual time=0.009..0.010 rows=1 loops=2)
+                                 Filter: (tag_name = 'vegan'::text)
+                                 Rows Removed by Filter: 39
+                                 Buffers: shared hit=2
+               ->  Index Scan using post_pkey on post p  (cost=0.42..0.48 rows=1 width=36) (actual time=0.002..0.002 rows=1 loops=7500)
+                     Index Cond: (id = pt.post_id)
+                     Filter: ((status = 'active'::text) AND (expires_at > now()))
+                     Rows Removed by Filter: 0
+                     Buffers: shared hit=30001
+         ->  Hash  (cost=1.40..1.40 rows=40 width=15) (actual time=0.035..0.036 rows=40 loops=2)
+               Buckets: 1024  Batches: 1  Memory Usage: 10kB
+               Buffers: shared hit=2
+               ->  Seq Scan on location l  (cost=0.00..1.40 rows=40 width=15) (actual time=0.021..0.024 rows=40 loops=2)
+                     Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=221
+ Planning Time: 1.816 ms
+ Execution Time: 28.622 ms
+(35 rows)
+
+
+===== Q2 BEFORE: open posts in one building =====
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=1.51..4795.65 rows=2731 width=32) (actual time=0.013..20.121 rows=3750 loops=1)
+   Hash Cond: (p.location_id = l.id)
+   Buffers: shared hit=1853
+   ->  Seq Scan on post p  (cost=0.00..4477.00 rows=109241 width=36) (actual time=0.005..16.025 rows=112500 loops=1)
+         Filter: ((status = 'active'::text) AND (expires_at > now()))
+         Rows Removed by Filter: 37500
+         Buffers: shared hit=1852
+   ->  Hash  (cost=1.50..1.50 rows=1 width=4) (actual time=0.004..0.005 rows=1 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 9kB
+         Buffers: shared hit=1
+         ->  Seq Scan on location l  (cost=0.00..1.50 rows=1 width=4) (actual time=0.002..0.003 rows=1 loops=1)
+               Filter: (building_name = 'Building 7'::text)
+               Rows Removed by Filter: 39
+               Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.152 ms
+ Execution Time: 20.226 ms
+(18 rows)
+
+
+===== Q3 BEFORE: top hosts by likes =====
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=9635.78..9635.81 rows=10 width=22) (actual time=91.560..91.569 rows=10 loops=1)
+   Buffers: shared hit=2713
+   ->  Sort  (cost=9635.78..9648.28 rows=5000 width=22) (actual time=91.559..91.567 rows=10 loops=1)
+         Sort Key: (count(*)) DESC
+         Sort Method: top-N heapsort  Memory: 26kB
+         Buffers: shared hit=2713
+         ->  HashAggregate  (cost=9477.74..9527.74 rows=5000 width=22) (actual time=90.860..91.232 rows=5000 loops=1)
+               Group Key: pr.id
+               Batches: 1  Memory Usage: 721kB
+               Buffers: shared hit=2710
+               ->  Hash Join  (cost=5821.25..8853.84 rows=124780 width=14) (actual time=28.451..78.509 rows=125000 loops=1)
+                     Hash Cond: (p.author_id = pr.id)
+                     Buffers: shared hit=2710
+                     ->  Hash Join  (cost=5661.75..8366.51 rows=124780 width=4) (actual time=27.740..61.280 rows=125000 loops=1)
+                           Hash Cond: (l.post_id = p.id)
+                           Buffers: shared hit=2663
+                           ->  Seq Scan on likes l  (cost=0.00..2311.00 rows=150000 width=4) (actual time=0.004..6.309 rows=150000 loops=1)
+                                 Buffers: shared hit=811
+                           ->  Hash  (cost=4102.00..4102.00 rows=124780 width=8) (actual time=27.475..27.476 rows=125000 loops=1)
+                                 Buckets: 131072  Batches: 1  Memory Usage: 5907kB
+                                 Buffers: shared hit=1852
+                                 ->  Seq Scan on post p  (cost=0.00..4102.00 rows=124780 width=8) (actual time=0.005..15.132 rows=125000 loops=1)
+                                       Filter: (expires_at > now())
+                                       Rows Removed by Filter: 25000
+                                       Buffers: shared hit=1852
+                     ->  Hash  (cost=97.00..97.00 rows=5000 width=14) (actual time=0.700..0.701 rows=5000 loops=1)
+                           Buckets: 8192  Batches: 1  Memory Usage: 299kB
+                           Buffers: shared hit=47
+                           ->  Seq Scan on profile pr  (cost=0.00..97.00 rows=5000 width=14) (actual time=0.004..0.279 rows=5000 loops=1)
+                                 Buffers: shared hit=47
+ Planning:
+   Buffers: shared hit=41
+ Planning Time: 0.323 ms
+ Execution Time: 91.745 ms
+(34 rows)
+
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+
+===== Q1 AFTER =====
+                                                                    QUERY PLAN                                                                     
+---------------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=88.87..5166.78 rows=5504 width=43) (actual time=0.425..12.170 rows=6250 loops=1)
+   Hash Cond: (p.location_id = l.id)
+   Buffers: shared hit=31330 read=9
+   ->  Nested Loop  (cost=86.97..5148.90 rows=5504 width=36) (actual time=0.408..11.532 rows=6250 loops=1)
+         Buffers: shared hit=31329 read=9
+         ->  Nested Loop  (cost=86.55..1584.80 rows=7500 width=4) (actual time=0.400..2.515 rows=7500 loops=1)
+               Buffers: shared hit=1329 read=9
+               ->  Seq Scan on tag t  (cost=0.00..1.50 rows=1 width=4) (actual time=0.004..0.005 rows=1 loops=1)
+                     Filter: (tag_name = 'vegan'::text)
+                     Rows Removed by Filter: 39
+                     Buffers: shared hit=1
+               ->  Bitmap Heap Scan on post_tags pt  (cost=86.55..1508.30 rows=7500 width=8) (actual time=0.390..2.101 rows=7500 loops=1)
+                     Recheck Cond: (tag_id = t.id)
+                     Heap Blocks: exact=1328
+                     Buffers: shared hit=1328 read=9
+                     ->  Bitmap Index Scan on post_tags_tag_idx  (cost=0.00..84.67 rows=7500 width=0) (actual time=0.271..0.271 rows=7500 loops=1)
+                           Index Cond: (tag_id = t.id)
+                           Buffers: shared read=9
+         ->  Index Scan using post_pkey on post p  (cost=0.42..0.48 rows=1 width=36) (actual time=0.001..0.001 rows=1 loops=7500)
+               Index Cond: (id = pt.post_id)
+               Filter: ((status = 'active'::text) AND (expires_at > now()))
+               Rows Removed by Filter: 0
+               Buffers: shared hit=30000
+   ->  Hash  (cost=1.40..1.40 rows=40 width=15) (actual time=0.013..0.013 rows=40 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 10kB
+         Buffers: shared hit=1
+         ->  Seq Scan on location l  (cost=0.00..1.40 rows=40 width=15) (actual time=0.005..0.008 rows=40 loops=1)
+               Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=84 read=4
+ Planning Time: 0.560 ms
+ Execution Time: 12.350 ms
+(32 rows)
+
+
+===== Q2 AFTER =====
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=45.11..2001.13 rows=2752 width=32) (actual time=0.414..2.174 rows=3750 loops=1)
+   Buffers: shared hit=1853 read=5
+   ->  Seq Scan on location l  (cost=0.00..1.50 rows=1 width=4) (actual time=0.003..0.005 rows=1 loops=1)
+         Filter: (building_name = 'Building 7'::text)
+         Rows Removed by Filter: 39
+         Buffers: shared hit=1
+   ->  Bitmap Heap Scan on post p  (cost=45.11..1972.11 rows=2752 width=36) (actual time=0.410..1.952 rows=3750 loops=1)
+         Recheck Cond: (location_id = l.id)
+         Filter: ((status = 'active'::text) AND (expires_at > now()))
+         Heap Blocks: exact=1852
+         Buffers: shared hit=1852 read=5
+         ->  Bitmap Index Scan on post_location_idx  (cost=0.00..44.42 rows=3750 width=0) (actual time=0.228..0.228 rows=3750 loops=1)
+               Index Cond: (location_id = l.id)
+               Buffers: shared read=5
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.173 ms
+ Execution Time: 2.280 ms
+(18 rows)
+
+
+===== Q3 AFTER =====
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=9649.87..9649.90 rows=10 width=22) (actual time=82.176..82.178 rows=10 loops=1)
+   Buffers: shared hit=2710
+   ->  Sort  (cost=9649.87..9662.37 rows=5000 width=22) (actual time=82.175..82.176 rows=10 loops=1)
+         Sort Key: (count(*)) DESC
+         Sort Method: top-N heapsort  Memory: 26kB
+         Buffers: shared hit=2710
+         ->  HashAggregate  (cost=9491.82..9541.82 rows=5000 width=22) (actual time=81.467..81.860 rows=5000 loops=1)
+               Group Key: pr.id
+               Batches: 1  Memory Usage: 721kB
+               Buffers: shared hit=2710
+               ->  Hash Join  (cost=5830.00..8864.42 rows=125480 width=14) (actual time=26.816..69.165 rows=125000 loops=1)
+                     Hash Cond: (p.author_id = pr.id)
+                     Buffers: shared hit=2710
+                     ->  Hash Join  (cost=5670.50..8375.26 rows=125480 width=4) (actual time=26.218..55.664 rows=125000 loops=1)
+                           Hash Cond: (l.post_id = p.id)
+                           Buffers: shared hit=2663
+                           ->  Seq Scan on likes l  (cost=0.00..2311.00 rows=150000 width=4) (actual time=0.005..6.160 rows=150000 loops=1)
+                                 Buffers: shared hit=811
+                           ->  Hash  (cost=4102.00..4102.00 rows=125480 width=8) (actual time=26.195..26.196 rows=125000 loops=1)
+                                 Buckets: 131072  Batches: 1  Memory Usage: 5907kB
+                                 Buffers: shared hit=1852
+                                 ->  Seq Scan on post p  (cost=0.00..4102.00 rows=125480 width=8) (actual time=0.002..15.015 rows=125000 loops=1)
+                                       Filter: (expires_at > now())
+                                       Rows Removed by Filter: 25000
+                                       Buffers: shared hit=1852
+                     ->  Hash  (cost=97.00..97.00 rows=5000 width=14) (actual time=0.594..0.594 rows=5000 loops=1)
+                           Buckets: 8192  Batches: 1  Memory Usage: 299kB
+                           Buffers: shared hit=47
+                           ->  Seq Scan on profile pr  (cost=0.00..97.00 rows=5000 width=14) (actual time=0.005..0.284 rows=5000 loops=1)
+                                 Buffers: shared hit=47
+ Planning:
+   Buffers: shared hit=49 read=9
+ Planning Time: 0.373 ms
+ Execution Time: 82.225 ms
+(34 rows)
+

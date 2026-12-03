@@ -1,0 +1,33 @@
+psql:<stdin>:2: ERROR:  new row for relation "profile" violates check constraint "profile_email_check"
+DETAIL:  Failing row contains (14, someone@gmail.com, x, Someone, 2026-12-02 18:17:30.503229).
+psql:<stdin>:5: ERROR:  duplicate key value violates unique constraint "profile_email_key"
+DETAIL:  Key (email)=(maya.patel@ucr.edu) already exists.
+psql:<stdin>:8: ERROR:  new row for relation "post" violates check constraint "post_check"
+DETAIL:  Failing row contains (21, 1, 1, Bad times, null, active, 2026-12-02 18:17:30.504095, 2026-12-02 17:17:30.504095).
+psql:<stdin>:11: ERROR:  insert or update on table "post" violates foreign key constraint "post_location_id_fkey"
+DETAIL:  Key (location_id)=(999) is not present in table "location".
+psql:<stdin>:14: ERROR:  new row for relation "post" violates check constraint "post_status_check"
+DETAIL:  Failing row contains (23, 1, 1, Bad status, null, eaten, 2026-12-02 18:17:30.505332, 2026-12-02 19:17:30.505332).
+psql:<stdin>:16: ERROR:  duplicate key value violates unique constraint "likes_pkey"
+DETAIL:  Key (profile_id, post_id)=(2, 1) already exists.
+psql:<stdin>:18: ERROR:  duplicate key value violates unique constraint "gone_reports_pkey"
+DETAIL:  Key (post_id, profile_id)=(1, 9) already exists.
+psql:<stdin>:20: ERROR:  new row for relation "follows" violates check constraint "follows_check"
+DETAIL:  Failing row contains (3, 3, 2026-12-02 18:17:30.505773).
+psql:<stdin>:22: ERROR:  update or delete on table "location" violates foreign key constraint "post_location_id_fkey" on table "post"
+DETAIL:  Key (id)=(3) is still referenced from table "post".
+psql:<stdin>:24: ERROR:  update or delete on table "tag" violates foreign key constraint "post_tags_tag_id_fkey" on table "post_tags"
+DETAIL:  Key (id)=(1) is still referenced from table "post_tags".
+BEGIN
+DELETE 1
+ count 
+-------
+     0
+(1 row)
+
+ count 
+-------
+     0
+(1 row)
+
+ROLLBACK

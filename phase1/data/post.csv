@@ -1,0 +1,19 @@
+author_id,location_id,title,description,status,created_at,expires_at
+1,3,Leftover pizza from ACM meeting,"About 6 boxes of cheese and veggie pizza, help yourself.",active,2026-11-15 11:30:00,2026-12-31 23:59:00
+2,1,Vegan wraps from Bio seminar,Hummus and veggie wraps on the table by the window.,active,2026-11-15 11:00:00,2026-12-31 23:59:00
+1,2,Halal biryani from IEEE workshop,Chicken biryani and raita. Bring a plate if you can.,active,2026-11-15 11:45:00,2026-12-31 23:59:00
+3,6,Pan dulce and coffee,Leftovers from the Latinx Student Union breakfast.,active,2026-11-15 10:30:00,2026-12-31 23:59:00
+4,5,Study night snacks,"Chips, granola bars and fruit for anyone studying.",active,2026-11-15 09:00:00,2026-12-31 23:59:00
+2,4,Cookies at Rivera,A tray of chocolate chip cookies.,gone,2026-11-15 11:50:00,2026-12-31 23:59:00
+5,9,Taco night leftovers,Beans and rice and some tortillas.,active,2026-11-14 19:00:00,2026-11-14 21:00:00
+1,3,Pizza from hackathon,Pepperoni and cheese.,gone,2026-11-14 18:00:00,2026-11-14 20:00:00
+6,7,Sandwich platters,Turkey and veggie sandwiches from the MSE seminar.,gone,2026-11-14 13:00:00,2026-11-14 15:00:00
+3,8,Smoothies after yoga,Berry and mango smoothies.,active,2026-11-13 08:00:00,2026-11-13 10:00:00
+4,2,Sushi from Japanese Student Association,California rolls and veggie rolls.,active,2026-11-13 18:30:00,2026-11-13 20:00:00
+2,11,Kosher bagels,Bagels with cream cheese from Hillel.,active,2026-11-12 08:00:00,2026-11-12 10:30:00
+7,1,Mediterranean bowls,"Rice, falafel and salad. No dairy, no gluten.",active,2026-11-15 11:15:00,2026-12-31 23:59:00
+5,6,Churros,A box of churros from the club fair.,active,2026-11-15 11:40:00,2026-12-31 23:59:00
+1,3,CS club social pizza,Mostly veggie pizza left.,active,2026-11-10 17:00:00,2026-11-10 19:00:00
+6,5,Fruit cups,Pre-packed fruit cups from the wellness table.,active,2026-11-15 08:00:00,2026-12-31 23:59:00
+8,4,Boba from finals stress-buster,Milk tea and fruit tea.,active,2026-11-11 14:00:00,2026-11-11 16:00:00
+2,1,Thai curry trays,Green curry and jasmine rice.,active,2026-11-15 11:55:00,2026-12-31 23:59:00

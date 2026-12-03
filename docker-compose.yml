@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16
+    container_name: ffucr-db
+    environment:
+      POSTGRES_USER: ffucr
+      POSTGRES_PASSWORD: ffucr
+      POSTGRES_DB: ffucr
+      TZ: America/Los_Angeles
+    command: ["postgres", "-c", "timezone=America/Los_Angeles"]
+    ports:
+      - "5434:5432"
+    volumes:
+      - ffucr-pg:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ffucr -d ffucr"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  ffucr-pg:

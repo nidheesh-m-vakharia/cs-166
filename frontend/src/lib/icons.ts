@@ -1,0 +1,13 @@
+export { default as Add } from 'reicon/icons/Add';
+export { default as Chart } from 'reicon/icons/Chart';
+export { default as Comment } from 'reicon/icons/Comment';
+export { default as Edit } from 'reicon/icons/Edit';
+export { default as Flag } from 'reicon/icons/Flag';
+export { default as Heart } from 'reicon/icons/Heart';
+export { default as Home } from 'reicon/icons/Home';
+export { default as Location } from 'reicon/icons/Location';
+export { default as Logout } from 'reicon/icons/Logout';
+export { default as Search } from 'reicon/icons/Search';
+export { default as Tag } from 'reicon/icons/Tag';
+export { default as Trash } from 'reicon/icons/Trash';
+export { default as User } from 'reicon/icons/User';
